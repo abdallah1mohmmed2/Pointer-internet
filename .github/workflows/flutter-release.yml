@@ -1,0 +1,101 @@
+name: Build Flutter Android and Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android release (APK + AAB)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install exporter dependencies
+        run: npm install --no-audit --no-fund
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android and Windows platform scaffolding
+        run: flutter create --project-name=speed_monitor --org=com.example --platforms=android,windows flutter_app
+      - name: Export application source
+        run: npx tsx scripts/export-flutter-project.ts flutter_app
+      - name: Resolve Flutter dependencies
+        working-directory: flutter_app
+        run: flutter pub get
+      - name: Analyze Dart source
+        working-directory: flutter_app
+        run: flutter analyze
+      - name: Run Flutter tests
+        working-directory: flutter_app
+        run: flutter test
+      - name: Build Android APK
+        working-directory: flutter_app
+        run: flutter build apk --release
+      - name: Build Android App Bundle
+        working-directory: flutter_app
+        run: flutter build appbundle --release
+      - name: Upload Android release files
+        uses: actions/upload-artifact@v4
+        with:
+          name: pointer-internet-android-release
+          path: |
+            flutter_app/build/app/outputs/flutter-apk/app-release.apk
+            flutter_app/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30
+
+  windows:
+    name: Windows release
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install exporter dependencies
+        run: npm install --no-audit --no-fund
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android and Windows platform scaffolding
+        run: flutter create --project-name=speed_monitor --org=com.example --platforms=android,windows flutter_app
+      - name: Export application source
+        run: npx tsx scripts/export-flutter-project.ts flutter_app
+      - name: Resolve Flutter dependencies
+        working-directory: flutter_app
+        run: flutter pub get
+      - name: Analyze Dart source
+        working-directory: flutter_app
+        run: flutter analyze
+      - name: Run Flutter tests
+        working-directory: flutter_app
+        run: flutter test
+      - name: Build Windows release
+        working-directory: flutter_app
+        run: flutter build windows --release
+      - name: Package Windows release
+        shell: pwsh
+        run: |
+          Compress-Archive -Path flutter_app/build/windows/x64/runner/Release/* -DestinationPath pointer-internet-windows-release.zip -Force
+      - name: Upload Windows release
+        uses: actions/upload-artifact@v4
+        with:
+          name: pointer-internet-windows-release
+          path: pointer-internet-windows-release.zip
+          if-no-files-found: error
+          retention-days: 30
