@@ -18,7 +18,7 @@ for (const file of PROJECT_FILES) {
     content = content
       .replace("import 'dart:async';", "import 'dart:async';\nimport 'dart:convert';\nimport 'dart:io';")
       .replace(
-        "final raw =\n          await _channel.invokeMapMethod<String, dynamic>('getNetworkBytes');",
+        "final raw = await _channel.invokeMapMethod<String, dynamic>('getNetworkBytes');",
         "final raw = await _readNetworkBytes();",
       )
       .replace(
