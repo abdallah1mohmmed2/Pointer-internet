@@ -1063,6 +1063,32 @@ flutter:
 `,
   },
   {
+    id: 'widget-info-xml',
+    sectionOrder: 2,
+    sectionLabel: '02 · موارد الويدجت',
+    filename: 'speed_widget_info.xml',
+    path: 'android/app/src/main/res/xml/speed_widget_info.xml',
+    language: 'xml',
+    summary:
+      'تعريف Android App Widget وربطه بتصميم speed_widget مع تحديد الحجم وإمكانية تغيير الأبعاد.',
+    highlights: [
+      'يربط تعريف الويدجت بملف التخطيط android/app/src/main/res/layout/speed_widget.xml',
+      'يتيح تغيير الحجم أفقيًا ورأسيًا من الشاشة الرئيسية',
+      'يمنع طلب تحديث دوري غير ضروري لتوفير البطارية',
+    ],
+    code: `<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="180dp"
+    android:minHeight="70dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="60dp"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/speed_widget"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen" />
+`,
+  },
+  {
     id: 'widget-xml',
     sectionOrder: 2,
     sectionLabel: '02 · موارد الويدجت',
