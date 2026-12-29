@@ -1,0 +1,6 @@
+{
+  "name": "مراقب سرعة الإنترنت (Flutter + Kotlin)",
+  "description": "مشروع Flutter كامل مع كود Android Kotlin أصلي (TrafficStats + MethodChannel) ومعاينة تفاعلية مباشرة لقياس سرعة التحميل والرفع اللحظية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
