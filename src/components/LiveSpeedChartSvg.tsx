@@ -2,23 +2,45 @@ import {
   computeChartCeiling,
   formatSpeed,
   HISTORY_WINDOW_SECONDS,
+  type ChartRange,
   type SpeedSample,
+  type SpeedUnitMode,
 } from '../utils/speedMath';
 
 interface LiveSpeedChartSvgProps {
   samples: SpeedSample[];
   isDark: boolean;
+  unitMode?: SpeedUnitMode;
+  range?: ChartRange;
 }
 
 const WIDTH = 320;
-const HEIGHT = 148;
-const PAD_LEFT = 46;
+const HEIGHT = 126;
+const PAD_LEFT = 50;
 const PAD_RIGHT = 12;
 const PAD_TOP = 10;
-const PAD_BOTTOM = 22;
+const PAD_BOTTOM = 20;
 
 const PLOT_W = WIDTH - PAD_LEFT - PAD_RIGHT;
 const PLOT_H = HEIGHT - PAD_TOP - PAD_BOTTOM;
+
+const RANGE_LABELS: Record<ChartRange, { start: string; mid: string; aria: string }> = {
+  '30s': {
+    start: '-29s',
+    mid: '-15s',
+    aria: 'آخر 30 ثانية',
+  },
+  '5m': {
+    start: '-5m',
+    mid: '-2.5m',
+    aria: 'آخر 5 دقائق',
+  },
+  '1h': {
+    start: '-1h',
+    mid: '-30m',
+    aria: 'آخر ساعة',
+  },
+};
 
 function buildSmoothPath(points: Array<{ x: number; y: number }>): string {
   if (points.length === 0) return '';
@@ -34,14 +56,20 @@ function buildSmoothPath(points: Array<{ x: number; y: number }>): string {
   return d;
 }
 
-function formatAxisLabel(bytesPerSec: number): string {
-  const { value, unit } = formatSpeed(bytesPerSec);
+function formatAxisLabel(bytesPerSec: number, mode: SpeedUnitMode): string {
+  const { value, unit } = formatSpeed(bytesPerSec, mode);
   return `${value} ${unit.replace('/s', '')}`;
 }
 
-export function LiveSpeedChartSvg({ samples, isDark }: LiveSpeedChartSvgProps) {
+export function LiveSpeedChartSvg({
+  samples,
+  isDark,
+  unitMode = 'bytes',
+  range = '30s',
+}: LiveSpeedChartSvgProps) {
   const ceiling = computeChartCeiling(samples);
   const offset = Math.max(0, HISTORY_WINDOW_SECONDS - samples.length);
+  const rangeMeta = RANGE_LABELS[range];
 
   const toX = (slotIndex: number) =>
     PAD_LEFT + (slotIndex / (HISTORY_WINDOW_SECONDS - 1)) * PLOT_W;
@@ -84,10 +112,11 @@ export function LiveSpeedChartSvg({ samples, isDark }: LiveSpeedChartSvgProps) {
       className="w-full"
       dir="ltr"
       data-testid="live-speed-chart"
-      aria-label="رسم بياني لحظي لحركة سرعة التحميل والرفع خلال آخر 30 ثانية"
+      data-range={range}
+      aria-label={`رسم بياني لحظي لحركة سرعة التحميل والرفع خلال ${rangeMeta.aria}`}
     >
       {samples.length === 0 ? (
-        <div className="h-[148px] flex items-center justify-center text-xs text-slate-500 dark:text-slate-400">
+        <div className="h-[126px] flex items-center justify-center text-xs text-slate-500 dark:text-slate-400">
           بانتظار قراءة البيانات الفعلية...
         </div>
       ) : (
@@ -95,7 +124,7 @@ export function LiveSpeedChartSvg({ samples, isDark }: LiveSpeedChartSvgProps) {
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           className="w-full h-auto block overflow-visible"
           role="img"
-          aria-label="منحنى سرعة التحميل والرفع خلال آخر 30 ثانية"
+          aria-label={`منحنى سرعة التحميل والرفع خلال ${rangeMeta.aria}`}
         >
           <defs>
             <linearGradient id="dlAreaGrad" x1="0" y1="0" x2="0" y2="1">
@@ -130,7 +159,7 @@ export function LiveSpeedChartSvg({ samples, isDark }: LiveSpeedChartSvgProps) {
                   fontSize="8.5"
                   fontFamily="JetBrains Mono, monospace"
                 >
-                  {formatAxisLabel(tickVal)}
+                  {formatAxisLabel(tickVal, unitMode)}
                 </text>
               </g>
             );
@@ -180,7 +209,7 @@ export function LiveSpeedChartSvg({ samples, isDark }: LiveSpeedChartSvgProps) {
             />
           )}
 
-          {/* X-axis 30s time labels */}
+          {/* X-axis dynamic time range labels */}
           <text
             x={PAD_LEFT}
             y={HEIGHT - 5}
@@ -188,8 +217,9 @@ export function LiveSpeedChartSvg({ samples, isDark }: LiveSpeedChartSvgProps) {
             fill={labelColor}
             fontSize="8.5"
             fontFamily="JetBrains Mono, monospace"
+            data-testid="chart-x-start"
           >
-            -29s
+            {rangeMeta.start}
           </text>
           <text
             x={PAD_LEFT + PLOT_W / 2}
@@ -199,7 +229,7 @@ export function LiveSpeedChartSvg({ samples, isDark }: LiveSpeedChartSvgProps) {
             fontSize="8.5"
             fontFamily="JetBrains Mono, monospace"
           >
-            -15s
+            {rangeMeta.mid}
           </text>
           <text
             x={WIDTH - PAD_RIGHT}

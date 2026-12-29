@@ -2,32 +2,32 @@ const SETUP_STEPS = [
   {
     num: '01',
     title: 'إنشاء المشروع',
-    desc: 'نفّذ الأمر flutter create --org com.example speed_monitor حتى يتطابق اسم الحزمة تلقائياً مع MainActivity.kt واسم القناة.',
+    desc: 'نفّذ الأمر flutter create --org com.example speed_monitor حتى يتطابق اسم الحزمة تلقائياً مع ملفات Kotlin واسم القناة.',
   },
   {
     num: '02',
-    title: 'إضافة كود Kotlin والأذونات',
-    desc: 'استبدل MainActivity.kt و AndroidManifest.xml في مجلد android/app/src/main/ ثم تأكد من وجود ACCESS_NETWORK_STATE.',
+    title: 'إضافة ملفات Kotlin والموارد',
+    desc: 'انسخ MainActivity.kt و SpeedMonitorService.kt و AppUsageHelper.kt و SpeedWidgetProvider.kt إضافةً إلى FloatingSpeedOverlayService.kt و WifiInfoHelper.kt و SpeedTileService.kt و BootCompletedReceiver.kt مع تحديث AndroidManifest.xml.',
   },
   {
     num: '03',
-    title: 'تثبيت الحزم والتشغيل',
-    desc: 'حدّث pubspec.yaml ونفّذ flutter pub get، ثم ضع ملفات lib/ وشغّل التطبيق على هاتف Android حقيقي لرؤية الاستهلاك الفعلي.',
+    title: 'تثبيت الحزم ومنح الصلاحيات',
+    desc: 'نفّذ flutter pub get، ثم فعّل إذن الإشعارات (Android 13+)، Usage Access، وإذن العرض فوق التطبيقات (SYSTEM_ALERT_WINDOW) لتشغيل الفقاعة العائمة والخدمات المتقدمة.',
   },
 ];
 
 const TECHNICAL_NOTES = [
   {
-    title: 'تطابق اسم الـ Channel',
-    body: 'تم توحيد اسم القناة بين Kotlin و Dart: com.example.speed_monitor/traffic_stats. عند تغيير اسم الحزمة لاحقاً حافظ على نفس الاسم في الملفين.',
+    title: 'الفقاعة العائمة والتشغيل عند الإقلاع',
+    body: 'يتطلب FloatingSpeedOverlayService إذن SYSTEM_ALERT_WINDOW، بينما يستخدم BootCompletedReceiver إذن RECEIVE_BOOT_COMPLETED لإعادة تشغيل المراقبة بعد إعادة تشغيل الهاتف.',
   },
   {
-    title: 'حساب دقيق للبايتات',
-    body: 'يعتمد الحساب على SystemClock.elapsedRealtime() بدلاً من افتراض ثانية مثالية، مما يمنع تضخم السرعة عند أي تأخير طفيف في الجدولة.',
+    title: 'تفاصيل Wi-Fi واكتشاف Captive Portal',
+    body: 'يعتمد WifiInfoHelper على ACCESS_WIFI_STATE و NetworkCapabilities.NET_CAPABILITY_VALIDATED لتمييز شبكات Wi-Fi المتصلة بالراوتر دون إنترنت فعلي.',
   },
   {
-    title: 'تبديل الشبكة و Background',
-    body: 'عند التحويل بين Wi-Fi وبيانات الهاتف أو عودة التطبيق من الخلفية يتم تصفير القراءة المرجعية الأولى حتى لا تظهر قفزة وهمية على الرسم البياني.',
+    title: 'بلاطة الإعدادات السريعة وتوفير البطارية',
+    body: 'أضف بلاطة السرعة من شريط Android السريع بعد تثبيت SpeedTileService، ويفعّل وضع Eco الاستماع لحدثي ACTION_SCREEN_OFF و ACTION_SCREEN_ON لخفض استهلاك الطاقة.',
   },
 ];
 
